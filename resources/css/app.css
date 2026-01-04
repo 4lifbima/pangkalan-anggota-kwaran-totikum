@@ -1,0 +1,63 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Google Font: Plus Jakarta Sans */
+
+/* Hide Scrollbar but allow scrolling */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Smooth Transitions */
+.fade-in {
+    animation: fadeIn 0.4s ease-out forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Nav Item Active State */
+.nav-item.active i {
+    font-weight: fill;
+}
+
+/* Animation utility for modal slide up */
+.animate-slide-up {
+    animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* Custom Form Styles */
+@layer components {
+    .input-primary {
+        @apply w-full pl-11 pr-4 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder-slate-400 font-medium;
+    }
+    
+    .btn-primary {
+        @apply w-full py-4 bg-primary text-white rounded-2xl font-bold shadow-lg shadow-primary/30 active:scale-95 transition-transform flex items-center justify-center gap-2;
+    }
+    
+    .btn-secondary {
+        @apply w-full py-3 border border-primary text-primary rounded-xl font-bold hover:bg-primary hover:text-white transition-colors;
+    }
+    
+    .card {
+        @apply bg-white border border-slate-100 shadow-card rounded-3xl;
+    }
+    
+    .stat-card {
+        @apply bg-slate-50 p-5 rounded-3xl border border-slate-100;
+    }
+}

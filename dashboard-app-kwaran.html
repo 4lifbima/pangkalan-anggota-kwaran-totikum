@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pangkalan Data Pramuka - Kwarran Totikum</title>
+
+    <!-- Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#5d029e',
+                        'primary-light': '#8a3dc4',
+                        'primary-bg': '#f5f0fa',
+                        surface: '#ffffff',
+                        subtle: '#f8f9fa',
+                        dark: '#1a1a1a'
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 40px -10px rgba(93, 2, 158, 0.08)',
+                        'card': '0 4px 20px -2px rgba(0, 0, 0, 0.03)',
+                        'glow': '0 0 15px rgba(93, 2, 158, 0.3)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f2f4f7;
+            /* Simulating a mobile framing on desktop */
+            display: flex;
+            justify-content: center;
+            height: 100vh; /* Fixed height for body */
+            overflow: hidden; /* Prevent body scroll */
+        }
+        
+        /* Mobile Viewport Simulation */
+        #app-viewport {
+            width: 100%;
+            max-width: 430px; /* iPhone Max width */
+            background-color: #ffffff;
+            height: 100%; /* Full height of parent */
+            position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,0.1);
+            overflow: hidden; /* Key change: Hide main scrollbar */
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Hide Scrollbar but allow scrolling */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Smooth Transitions */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nav-item.active i {
+            font-weight: fill;
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-800">
+
+    <div id="app-viewport">
+        
+        <!-- ==================== SCREEN: LOGIN ==================== -->
+        <div id="screen-login" class="flex flex-col h-full p-8 justify-center bg-white z-50 absolute inset-0">
+            <div class="flex-1 flex flex-col justify-center items-center text-center fade-in">
+                <div class="w-20 h-20 bg-primary/10 rounded-3xl flex items-center justify-center mb-6 text-primary shadow-glow">
+                    <i class="ph ph-flower-lotus text-4xl"></i>
+                </div>
+                <h2 class="text-sm font-bold tracking-widest text-primary uppercase mb-2">Data Anggota Pramuka</h2>
+                <h1 class="text-3xl font-extrabold text-slate-900 mb-2">Kwarran Totikum</h1>
+                <p class="text-slate-400 text-sm mb-10 leading-relaxed">Kelola pangkalan data anggota dengan mudah, cepat, dan modern.</p>
+
+                <form class="w-full space-y-4" onsubmit="event.preventDefault(); login();">
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i class="ph ph-user text-slate-400 group-focus-within:text-primary transition-colors"></i>
+                        </div>
+                        <input type="text" class="w-full pl-11 pr-4 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder-slate-400 font-medium" placeholder="NTA / Email">
+                    </div>
+                    
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i class="ph ph-lock-key text-slate-400 group-focus-within:text-primary transition-colors"></i>
+                        </div>
+                        <input type="password" class="w-full pl-11 pr-4 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder-slate-400 font-medium" placeholder="Kata Sandi">
+                    </div>
+
+                    <button type="submit" class="w-full py-4 bg-primary text-white rounded-2xl font-bold shadow-lg shadow-primary/30 active:scale-95 transition-transform flex items-center justify-center gap-2 mt-4">
+                        <span>Masuk Sekarang</span>
+                        <i class="ph ph-arrow-right font-bold"></i>
+                    </button>
+                </form>
+            </div>
+            <div class="py-4 text-center">
+                <p class="text-xs text-slate-400">© 2024 Kwartir Ranting Totikum</p>
+            </div>
+        </div>
+
+        <!-- ==================== MAIN APP CONTAINER ==================== -->
+        <div id="main-app" class="hidden flex-col h-full bg-white relative">
+            
+            <!-- HEADER -->
+            <header class="pt-12 pb-4 px-6 bg-white sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-50 shrink-0">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Selamat Datang</p>
+                        <h1 class="text-xl font-bold text-slate-900">Kakak Admin Totikum</h1>
+                    </div>
+                    <button class="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center relative hover:bg-slate-100 transition-colors" onclick="alert('Belum ada notifikasi baru')">
+                        <i class="ph ph-bell text-xl text-slate-600"></i>
+                        <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- SCROLLABLE CONTENT AREA -->
+            <!-- pb-32 adds enough padding so content isn't hidden behind the fixed nav -->
+            <main id="content-area" class="flex-1 overflow-y-auto no-scrollbar pb-32 bg-white relative">
+                
+                <!-- VIEW: DASHBOARD -->
+                <div id="view-dashboard" class="p-6 space-y-8 fade-in">
+                    
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="col-span-2 bg-gradient-to-br from-primary to-[#3a006b] rounded-3xl p-6 text-white shadow-soft relative overflow-hidden">
+                            <i class="ph ph-users-three absolute -right-4 -bottom-4 text-9xl opacity-10 rotate-12"></i>
+                            <div class="relative z-10">
+                                <p class="text-primary-bg/80 text-sm font-medium mb-1">Total Anggota Terdaftar</p>
+                                <h2 class="text-4xl font-bold mb-4">1,248</h2>
+                                <div class="flex gap-2">
+                                    <span class="bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
+                                        <i class="ph ph-trend-up"></i> +12%
+                                    </span>
+                                    <span class="bg-white/10 backdrop-blur-sm px-3 py-1 rounded-full text-xs">Bulan ini</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-5 rounded-3xl border border-slate-100">
+                            <div class="w-10 h-10 bg-green-100 text-green-600 rounded-xl flex items-center justify-center mb-3">
+                                <i class="ph ph-check-circle text-xl"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-slate-800">850</h3>
+                            <p class="text-xs text-slate-500 font-medium">Status Aktif</p>
+                        </div>
+
+                        <div class="bg-slate-50 p-5 rounded-3xl border border-slate-100">
+                            <div class="w-10 h-10 bg-orange-100 text-orange-600 rounded-xl flex items-center justify-center mb-3">
+                                <i class="ph ph-warning-circle text-xl"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-slate-800">398</h3>
+                            <p class="text-xs text-slate-500 font-medium">Perlu Update</p>
+                        </div>
+                    </div>
+
+                    <!-- Chart Section -->
+                    <div>
+                        <div class="flex justify-between items-end mb-4">
+                            <h3 class="text-lg font-bold text-slate-900">Statistik Gugus Depan</h3>
+                            <button class="text-xs font-bold text-primary" onclick="navigateTo('stats')">Lihat Semua</button>
+                        </div>
+                        <div class="bg-white border border-slate-100 shadow-card p-4 rounded-3xl h-64">
+                            <canvas id="dashboardChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-4">Aktivitas Terbaru</h3>
+                        <div class="space-y-4">
+                            <!-- Item 1 -->
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 shrink-0">
+                                    <i class="ph ph-user-plus text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="text-sm font-bold text-slate-800">Ahmad Rizky (Penegak)</h4>
+                                    <p class="text-xs text-slate-500">Ditambahkan ke Gudep 01.001</p>
+                                </div>
+                                <span class="text-xs text-slate-400 font-medium">2m</span>
+                            </div>
+                            <!-- Item 2 -->
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 shrink-0">
+                                    <i class="ph ph-medal text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="text-sm font-bold text-slate-800">Siti Aminah</h4>
+                                    <p class="text-xs text-slate-500">Menyelesaikan SKU Ramu</p>
+                                </div>
+                                <span class="text-xs text-slate-400 font-medium">1h</span>
+                            </div>
+                            <!-- Item 3 -->
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-600 shrink-0">
+                                    <i class="ph ph-money text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="text-sm font-bold text-slate-800">Pembayaran Iuran</h4>
+                                    <p class="text-xs text-slate-500">Gudep SDN 1 Totikum</p>
+                                </div>
+                                <span class="text-xs text-slate-400 font-medium">3h</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: MEMBER LIST -->
+                <div id="view-members" class="hidden p-6 space-y-6 fade-in">
+                    <!-- Search & Filter -->
+                    <div class="sticky top-0 bg-white z-10 py-2 space-y-3">
+                        <div class="relative">
+                            <i class="ph ph-magnifying-glass absolute left-4 top-3.5 text-slate-400 text-lg"></i>
+                            <input type="text" placeholder="Cari Nama / NTA..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3 pl-12 pr-4 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all">
+                        </div>
+                        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                            <button class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold shadow-md shadow-primary/20 shrink-0">Semua</button>
+                            <button class="px-4 py-2 bg-slate-50 text-slate-500 rounded-xl text-xs font-bold border border-slate-100 shrink-0">Siaga</button>
+                            <button class="px-4 py-2 bg-slate-50 text-slate-500 rounded-xl text-xs font-bold border border-slate-100 shrink-0">Penggalang</button>
+                            <button class="px-4 py-2 bg-slate-50 text-slate-500 rounded-xl text-xs font-bold border border-slate-100 shrink-0">Penegak</button>
+                        </div>
+                    </div>
+
+                    <!-- List Container -->
+                    <div id="member-list-container" class="space-y-3">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- VIEW: STATISTICS -->
+                <div id="view-stats" class="hidden p-6 space-y-6 fade-in">
+                    <h2 class="text-xl font-bold text-slate-900">Analisis Data</h2>
+                    
+                    <!-- Gender Dist -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-card">
+                        <h3 class="text-sm font-bold text-slate-500 mb-4 uppercase tracking-wider">Komposisi Gender</h3>
+                        <div class="h-48 relative flex justify-center">
+                            <canvas id="genderChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Growth -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-card">
+                        <h3 class="text-sm font-bold text-slate-500 mb-4 uppercase tracking-wider">Pertumbuhan Anggota (2025)</h3>
+                        <div class="h-48">
+                            <canvas id="growthChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: ADD FORM -->
+                <div id="view-add" class="hidden p-6 space-y-6 fade-in">
+                    <h2 class="text-xl font-bold text-slate-900">Tambah Anggota Baru</h2>
+                    
+                    <form class="space-y-5" onsubmit="event.preventDefault(); alert('Data berhasil disimpan!'); navigateTo('members');">
+                        <!-- Photo Upload Placeholder -->
+                        <div class="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-200 rounded-3xl bg-slate-50">
+                            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm mb-2 text-primary">
+                                <i class="ph ph-camera text-2xl"></i>
+                            </div>
+                            <span class="text-xs font-bold text-primary">Upload Foto</span>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Nama Lengkap</label>
+                            <input type="text" class="w-full p-4 bg-slate-50 rounded-2xl border border-slate-200 focus:border-primary focus:ring-1 focus:ring-primary outline-none text-sm font-medium">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-2">NTA</label>
+                                <input type="text" class="w-full p-4 bg-slate-50 rounded-2xl border border-slate-200 focus:border-primary outline-none text-sm font-medium">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Tanggal Lahir</label>
+                                <input type="date" class="w-full p-4 bg-slate-50 rounded-2xl border border-slate-200 focus:border-primary outline-none text-sm font-medium text-slate-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Tingkatan</label>
+                            <select class="w-full p-4 bg-slate-50 rounded-2xl border border-slate-200 focus:border-primary outline-none text-sm font-medium text-slate-700">
+                                <option>Siaga</option>
+                                <option>Penggalang</option>
+                                <option>Penegak</option>
+                                <option>Pandega</option>
+                                <option>Pembina</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Gugus Depan</label>
+                            <input type="text" placeholder="Contoh: 01.001 - SDN 1 Totikum" class="w-full p-4 bg-slate-50 rounded-2xl border border-slate-200 focus:border-primary outline-none text-sm font-medium">
+                        </div>
+
+                        <div class="pt-4">
+                            <button class="w-full py-4 bg-primary text-white rounded-2xl font-bold shadow-lg shadow-primary/30 active:scale-95 transition-transform">
+                                Simpan Data
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </main>
+
+            <!-- NAVIGATION BAR - NOW FIXED at Bottom of App Container -->
+            <!-- Note: Position absolute bottom-0 works perfectly here because #app-viewport has fixed height relative to screen -->
+            <nav class="absolute bottom-0 left-0 w-full bg-white border-t border-slate-100 px-6 py-4 flex justify-between items-center z-40 pb-8 rounded-t-3xl shadow-[0_-5px_20px_rgba(0,0,0,0.02)]">
+                <button onclick="navigateTo('dashboard')" class="nav-item active flex flex-col items-center gap-1 text-primary transition-colors">
+                    <i class="ph ph-house text-2xl"></i>
+                    <span class="text-[10px] font-bold">Beranda</span>
+                </button>
+                <button onclick="navigateTo('members')" class="nav-item flex flex-col items-center gap-1 text-slate-400 hover:text-primary transition-colors">
+                    <i class="ph ph-users text-2xl"></i>
+                    <span class="text-[10px] font-bold">Anggota</span>
+                </button>
+                
+                <!-- Floating Action Button -->
+                <button onclick="navigateTo('add')" class="-mt-12 bg-primary text-white w-14 h-14 rounded-full shadow-lg shadow-primary/40 flex items-center justify-center transform hover:scale-105 transition-transform border-4 border-white">
+                    <i class="ph ph-plus text-2xl font-bold"></i>
+                </button>
+
+                <button onclick="navigateTo('stats')" class="nav-item flex flex-col items-center gap-1 text-slate-400 hover:text-primary transition-colors">
+                    <i class="ph ph-chart-pie-slice text-2xl"></i>
+                    <span class="text-[10px] font-bold">Data</span>
+                </button>
+                <button onclick="openProfileModal()" class="nav-item flex flex-col items-center gap-1 text-slate-400 hover:text-primary transition-colors">
+                    <i class="ph ph-user-circle text-2xl"></i>
+                    <span class="text-[10px] font-bold">Akun</span>
+                </button>
+            </nav>
+
+        </div>
+
+        <!-- ==================== MEMBER DETAIL MODAL (Overlay) ==================== -->
+        <div id="member-modal" class="hidden absolute inset-0 bg-black/40 z-50 backdrop-blur-sm flex items-end">
+            <div class="w-full bg-white rounded-t-[40px] h-[85%] p-6 flex flex-col relative overflow-hidden animate-slide-up">
+                
+                <!-- Close Button -->
+                <button onclick="closeMemberModal()" class="absolute top-6 right-6 w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 z-10">
+                    <i class="ph ph-x font-bold"></i>
+                </button>
+
+                <!-- Profile Header -->
+                <div class="flex flex-col items-center mb-8 mt-4">
+                    <div class="w-24 h-24 rounded-full bg-slate-200 border-4 border-white shadow-xl mb-4 overflow-hidden">
+                        <img src="https://ui-avatars.com/api/?name=Budi+Santoso&background=5d029e&color=fff&size=128" alt="Profile" class="w-full h-full object-cover">
+                    </div>
+                    <h2 class="text-xl font-bold text-slate-900" id="modal-name">Nama Anggota</h2>
+                    <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold mt-2" id="modal-status">Aktif</span>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex border-b border-slate-100 mb-6">
+                    <button class="flex-1 pb-3 text-sm font-bold text-primary border-b-2 border-primary">Info Personal</button>
+                    <button class="flex-1 pb-3 text-sm font-bold text-slate-400">Pencapaian</button>
+                    <button class="flex-1 pb-3 text-sm font-bold text-slate-400">Berkas</button>
+                </div>
+
+                <!-- Content -->
+                <div class="flex-1 overflow-y-auto no-scrollbar space-y-4">
+                    <div class="bg-slate-50 p-4 rounded-2xl flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-primary shadow-sm">
+                            <i class="ph ph-identification-card text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400 font-bold uppercase">Nomor Tanda Anggota</p>
+                            <p class="font-semibold text-slate-800" id="modal-nta">21.05.001.045</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-2xl flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-primary shadow-sm">
+                            <i class="ph ph-tent text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400 font-bold uppercase">Gugus Depan</p>
+                            <p class="font-semibold text-slate-800" id="modal-gudep">01.001 - SDN 1 Totikum</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-2xl flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-primary shadow-sm">
+                            <i class="ph ph-medal-military text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400 font-bold uppercase">Tingkatan</p>
+                            <p class="font-semibold text-slate-800" id="modal-rank">Penggalang Ramu</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-2xl flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-primary shadow-sm">
+                            <i class="ph ph-phone text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400 font-bold uppercase">Kontak</p>
+                            <p class="font-semibold text-slate-800">+62 812-3456-7890</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="pt-4 mt-2">
+                    <button class="w-full py-3 border border-primary text-primary rounded-xl font-bold hover:bg-primary hover:text-white transition-colors">
+                        Edit Profil
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Mock Data
+        const members = [
+            { id: 1, name: 'Budi Santoso', rank: 'Penggalang Ramu', gudep: '01.001', status: 'active', img: 'https://ui-avatars.com/api/?name=Budi+Santoso&background=dbeafe&color=1e40af' },
+            { id: 2, name: 'Siti Aminah', rank: 'Penegak Bantara', gudep: '02.005', status: 'active', img: 'https://ui-avatars.com/api/?name=Siti+Aminah&background=fce7f3&color=9d174d' },
+            { id: 3, name: 'Rudi Hartono', rank: 'Pembina Mahir', gudep: '01.001', status: 'active', img: 'https://ui-avatars.com/api/?name=Rudi+Hartono&background=dcfce7&color=166534' },
+            { id: 4, name: 'Dewi Lestari', rank: 'Siaga Tata', gudep: '01.002', status: 'inactive', img: 'https://ui-avatars.com/api/?name=Dewi+Lestari&background=f3e8ff&color=6b21a8' },
+            { id: 5, name: 'Eko Prasetyo', rank: 'Penegak Laksana', gudep: '02.005', status: 'active', img: 'https://ui-avatars.com/api/?name=Eko+Prasetyo&background=ffedd5&color=c2410c' },
+            { id: 6, name: 'Ayu Wandira', rank: 'Penggalang Rakit', gudep: '01.001', status: 'active', img: 'https://ui-avatars.com/api/?name=Ayu+Wandira&background=fee2e2&color=991b1b' },
+        ];
+
+        // --- NAVIGATION LOGIC ---
+        function login() {
+            document.getElementById('screen-login').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('main-app').classList.add('flex');
+            
+            // Initialize charts after viewing dashboard
+            initDashboardChart();
+            initStatsCharts();
+            renderMembers();
+        }
+
+        function navigateTo(viewId) {
+            // Hide all views
+            const views = ['dashboard', 'members', 'stats', 'add'];
+            views.forEach(v => {
+                document.getElementById('view-' + v).classList.add('hidden');
+            });
+
+            // Show target view
+            document.getElementById('view-' + viewId).classList.remove('hidden');
+
+            // Update Nav Icons
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.classList.remove('active', 'text-primary');
+                item.classList.add('text-slate-400');
+            });
+
+            // Find the button that triggered this (simple heuristic based on onclick attr match, or just hardcode based on viewId)
+            // Simplified for prototype:
+            const indexMap = { 'dashboard': 0, 'members': 1, 'stats': 2 };
+            if(indexMap[viewId] !== undefined) {
+                navItems[indexMap[viewId]].classList.add('active', 'text-primary');
+                navItems[indexMap[viewId]].classList.remove('text-slate-400');
+            }
+        }
+
+        // --- RENDER LOGIC ---
+        function renderMembers() {
+            const container = document.getElementById('member-list-container');
+            container.innerHTML = '';
+
+            members.forEach(m => {
+                const statusColor = m.status === 'active' ? 'bg-green-500' : 'bg-slate-300';
+                const div = document.createElement('div');
+                div.className = 'bg-white p-4 rounded-2xl border border-slate-100 flex items-center gap-4 shadow-sm active:scale-[0.98] transition-transform';
+                div.onclick = () => openMemberModal(m);
+                div.innerHTML = `
+                    <div class="relative">
+                        <img src="${m.img}" class="w-12 h-12 rounded-full object-cover">
+                        <span class="absolute bottom-0 right-0 w-3 h-3 ${statusColor} border-2 border-white rounded-full"></span>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-slate-800 text-sm">${m.name}</h4>
+                        <p class="text-xs text-slate-500">${m.rank} • ${m.gudep}</p>
+                    </div>
+                    <i class="ph ph-caret-right text-slate-300"></i>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // --- MODAL LOGIC ---
+        function openMemberModal(member) {
+            document.getElementById('modal-name').innerText = member.name;
+            document.getElementById('modal-rank').innerText = member.rank;
+            document.getElementById('modal-gudep').innerText = member.gudep + " - SDN Totikum";
+            document.getElementById('member-modal').classList.remove('hidden');
+        }
+
+        function closeMemberModal() {
+            document.getElementById('member-modal').classList.add('hidden');
+        }
+        
+        function openProfileModal() {
+            // Reusing member modal for prototype purposes
+            openMemberModal({
+                name: "Admin Totikum",
+                rank: "Andalan Ranting",
+                gudep: "Kwarran HQ",
+                status: "active",
+                img: "https://ui-avatars.com/api/?name=Admin+Totikum&background=5d029e&color=fff"
+            });
+        }
+
+        // --- CHARTS LOGIC ---
+        function initDashboardChart() {
+            const ctx = document.getElementById('dashboardChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Siaga', 'Penggalang', 'Penegak', 'Pandega'],
+                    datasets: [{
+                        label: 'Jumlah Anggota',
+                        data: [350, 450, 200, 50],
+                        backgroundColor: '#5d029e',
+                        borderRadius: 8,
+                        barThickness: 20
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { display: false } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function initStatsCharts() {
+            // Gender Chart
+            const ctxGender = document.getElementById('genderChart').getContext('2d');
+            new Chart(ctxGender, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Putra', 'Putri'],
+                    datasets: [{
+                        data: [640, 500],
+                        backgroundColor: ['#5d029e', '#f3e8ff'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'right', labels: { usePointStyle: true, font: { family: 'Plus Jakarta Sans' } } }
+                    }
+                }
+            });
+
+            // Growth Chart
+            const ctxGrowth = document.getElementById('growthChart').getContext('2d');
+            new Chart(ctxGrowth, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'],
+                    datasets: [{
+                        label: 'Anggota Baru',
+                        data: [12, 19, 15, 25, 22, 30],
+                        borderColor: '#5d029e',
+                        backgroundColor: 'rgba(93, 2, 158, 0.05)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { grid: { color: '#f3f4f6' } }
+                    }
+                }
+            });
+        }
+
+    </script>
+    
+    <style>
+        /* Animation utility for modal slide up */
+        .animate-slide-up {
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</body>
+</html>
